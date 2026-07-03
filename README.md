@@ -1,0 +1,66 @@
+# Claude Dual — run two Claude Desktop instances on Windows
+
+A tiny PowerShell launcher that opens **two fully independent Claude Desktop
+windows** side by side — separate sessions, separate local state.
+
+Built and battle-tested by [WiredAndWrenched](https://github.com/WiredAndWrenched).
+
+## Why
+
+Claude Desktop is single-instance by default. If you want one window running
+an MCP-heavy workflow and a second clean window for chat, you're stuck —
+unless you give the second instance its own data directory.
+
+## How it works
+
+1. Resolves `claude.exe` dynamically from the installed Appx package, so the
+   launcher **survives Claude version updates** (no hardcoded versioned paths).
+2. Launches instance 1 normally and waits until its window actually appears.
+3. Launches instance 2 with `--user-data-dir` pointed at a separate profile
+   folder.
+4. Logs every run to `launch.log` next to the script.
+
+## Install
+
+1. Clone or download this repo anywhere (e.g. `C:\tools\claude-dual`).
+2. Run once to test:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\launch-claude-dual.ps1
+   ```
+
+3. Optional — custom second-profile location:
+
+   ```powershell
+   .\launch-claude-dual.ps1 -Instance2Dir 'D:\profiles\claude2'
+   ```
+
+### Hotkey (Ctrl+Alt+C)
+
+Create a shortcut to `Claude Dual.bat` **in your Start Menu or on your
+Desktop** (Windows only registers shortcut hotkeys from those locations),
+open its Properties, and set the Shortcut key to `Ctrl+Alt+C`.
+
+### Launch at logon
+
+Task Scheduler → Create Task → trigger *At log on* → action:
+
+```
+powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\path\to\launch-claude-dual.ps1"
+```
+
+## Caveats — read this
+
+- `--user-data-dir` is **inherited Electron/Chromium behavior, not a
+  documented Claude Desktop feature**. Any Claude update could change or
+  remove it. If dual launch breaks after an update, check `launch.log` first.
+- Instance 2 starts with a fresh profile — you sign in and configure MCP
+  servers for it separately.
+- Windows + Appx (Microsoft Store style) installs only. Not tested against
+  other install methods.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+*Not affiliated with or endorsed by Anthropic.*
