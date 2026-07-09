@@ -4,7 +4,8 @@
 #    - Instance 1: primary (default data dir)
 #    - Instance 2: cloned profile (parameterized, see below)
 #  Path resolves dynamically via package family -> survives updates.
-#  Logs every run to launch.log next to this script.
+#  Logs every run to launch.log next to this script
+#  (falls back to %TEMP%\claude-dual-launch.log if that folder is read-only).
 # ============================================================
 
 param(
@@ -15,13 +16,36 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Transcript startup must not kill the script: if the script folder is
+# read-only (Program Files, protected/synced dirs), Start-Transcript throws
+# and - with $ErrorActionPreference = 'Stop' and a hidden window - the user
+# sees nothing. Fall back to %TEMP%, and continue unlogged if even that fails.
 $logPath = Join-Path $PSScriptRoot 'launch.log'
-Start-Transcript -Path $logPath -Append | Out-Null
+$transcriptStarted = $false
+try {
+    Start-Transcript -Path $logPath -Append | Out-Null
+    $transcriptStarted = $true
+}
+catch {
+    $logPath = Join-Path $env:TEMP 'claude-dual-launch.log'
+    try {
+        Start-Transcript -Path $logPath -Append | Out-Null
+        $transcriptStarted = $true
+    }
+    catch {
+        Write-Warning "Could not start transcript logging ($($_.Exception.Message)). Continuing without a log file."
+    }
+}
+if ($transcriptStarted) { Write-Host "Logging to: $logPath" }
 
 try {
     Write-Host "=== Claude Dual launch @ $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ==="
 
     # --- Resolve Claude exe dynamically (survives version bumps) ---
+    # 'Claude' is an exact package-name match by design; if Anthropic renames
+    # the package, update this line. Do not switch to a wildcard - the
+    # claude.exe path check below already guards against false matches.
     $pkg = Get-AppxPackage -Name 'Claude' | Select-Object -First 1
     if (-not $pkg) {
         throw "Claude Appx package not found. Anthropic may have changed the install method - check for a new install location."
@@ -81,5 +105,5 @@ catch {
     exit 1
 }
 finally {
-    Stop-Transcript | Out-Null
+    if ($transcriptStarted) { Stop-Transcript | Out-Null }
 }

@@ -14,7 +14,10 @@ Built and battle-tested by [WiredAndWrenched](https://github.com/WiredAndWrenche
 - **Windows** (uses Task Scheduler / Start Menu shortcut conventions).
 - Claude Desktop installed via the **Appx / Microsoft Store style** package.
   Other install methods are untested.
-- **PowerShell** (ships with Windows).
+- Run with **Windows PowerShell** (`powershell.exe`, ships with Windows) — not
+  PowerShell 7 (`pwsh`), where `Get-AppxPackage` may fail. The `.bat` and the
+  hotkey already use `powershell.exe`, so this only matters if you run the
+  script manually.
 
 ## Why
 
@@ -45,10 +48,11 @@ unless you give the second instance its own data directory.
    separately (see the sign-in note below). The console prints
    `Launched both Claude instances successfully.` when it worked.
 
-3. Optional — custom second-profile location:
+3. Optional — custom second-profile location, and/or a longer wait for
+   instance 1's window before instance 2 launches (default 15 seconds):
 
    ```powershell
-   .\launch-claude-dual.ps1 -Instance2Dir 'D:\profiles\claude2'
+   .\launch-claude-dual.ps1 -Instance2Dir 'D:\profiles\claude2' -WaitSeconds 30
    ```
 
 ### Signing in to instance 2 — read this first
@@ -88,6 +92,8 @@ powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\path\to\lau
   servers for it separately.
 - Windows + Appx (Microsoft Store style) installs only. Not tested against
   other install methods.
+- `launch.log` grows over time (the transcript appends on every run) and is
+  safe to delete anytime.
 
 ## License
 
