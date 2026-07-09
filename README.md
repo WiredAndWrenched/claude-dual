@@ -5,6 +5,16 @@ windows** side by side — separate sessions, separate local state.
 
 Built and battle-tested by [WiredAndWrenched](https://github.com/WiredAndWrenched).
 
+<!-- TODO: add a screenshot of two Claude windows open side by side, e.g.: -->
+<!-- ![Two Claude Desktop windows side by side](docs/screenshot.png) -->
+
+## Requirements
+
+- **Windows** (uses Task Scheduler / Start Menu shortcut conventions).
+- Claude Desktop installed via the **Appx / Microsoft Store style** package.
+  Other install methods are untested.
+- **PowerShell** (ships with Windows).
+
 ## Why
 
 Claude Desktop is single-instance by default. If you want one window running
@@ -29,17 +39,36 @@ unless you give the second instance its own data directory.
    powershell -ExecutionPolicy Bypass -File .\launch-claude-dual.ps1
    ```
 
+   **What you should see:** two Claude windows open. The second window starts
+   from a fresh profile, so it will ask you to sign in and set up MCP servers
+   separately (see the sign-in note below). The console prints
+   `Launched both Claude instances successfully.` when it worked.
+
 3. Optional — custom second-profile location:
 
    ```powershell
    .\launch-claude-dual.ps1 -Instance2Dir 'D:\profiles\claude2'
    ```
 
+### Signing in to instance 2 — read this first
+
+Instance 2 runs on its own profile, so you have to sign in to it separately.
+**Use manual email + password.** Do **not** use "Sign in with Google" for the
+second instance — the Google OAuth flow does not complete correctly in the
+cloned profile. Manual email/password sign-in works reliably. This is the most
+common reason people think dual launch is broken when it isn't.
+
 ### Hotkey (Ctrl+Alt+C)
 
 Create a shortcut to `Claude Dual.bat` **in your Start Menu or on your
 Desktop** (Windows only registers shortcut hotkeys from those locations),
 open its Properties, and set the Shortcut key to `Ctrl+Alt+C`.
+
+> **Keep the files together.** `Claude Dual.bat` calls the `.ps1` from its own
+> folder (`%~dp0launch-claude-dual.ps1`). Point the shortcut at the `.bat`
+> **where it lives in the repo folder** — don't copy the `.bat` off on its own,
+> or it won't find the script. The shortcut can live anywhere; the `.bat` and
+> `.ps1` must stay side by side.
 
 ### Launch at logon
 
