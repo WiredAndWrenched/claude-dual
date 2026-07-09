@@ -5,6 +5,8 @@ windows** side by side — separate sessions, separate local state.
 
 Built and battle-tested by [WiredAndWrenched](https://github.com/WiredAndWrenched).
 
+**Download:** [latest release](https://github.com/WiredAndWrenched/claude-dual/releases/latest)
+
 ![Two Claude Desktop windows side by side](docs/screenshot.png)
 
 ## Requirements
