@@ -5,8 +5,7 @@ windows** side by side — separate sessions, separate local state.
 
 Built and battle-tested by [WiredAndWrenched](https://github.com/WiredAndWrenched).
 
-<!-- TODO: add a screenshot of two Claude windows open side by side, e.g.: -->
-<!-- ![Two Claude Desktop windows side by side](docs/screenshot.png) -->
+![Two Claude Desktop windows side by side](docs/screenshot.png)
 
 ## Requirements
 
